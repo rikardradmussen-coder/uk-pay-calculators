@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rikardradmussen-coder.github.io/uk-pay-calculators/sitemap.xml

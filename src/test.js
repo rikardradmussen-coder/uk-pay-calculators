@@ -1,0 +1,14 @@
+const C=require('./calc.js');const ok=(n,a,b)=>{const p=Math.abs(a-b)<0.02;console.log((p?'PASS':'FAIL'),n,a.toFixed(2),'expected',b);if(!p)process.exitCode=1;};
+let t=C.takeHome({gross:30000,region:'ruk'});ok('30k tax',t.tax,3486);ok('30k NI',t.ni,1394.4);ok('30k net',t.net,25119.6);
+t=C.takeHome({gross:60000,region:'ruk'});ok('60k tax',t.tax,7540+3892);ok('60k NI',t.ni,3016+194.6);
+t=C.takeHome({gross:110000,region:'ruk'});ok('110k PA',t.pa,7570);ok('110k tax',t.tax,7540+(110000-7570-37700)*0.4);
+t=C.takeHome({gross:150000,region:'ruk'});ok('150k tax',t.tax,7540+(125140-37700)*0.4+(150000-125140)*0.45);
+t=C.takeHome({gross:30000,region:'scotland'});ok('sco 30k tax',t.tax,3967*0.19+12989*0.20+(17430-16956)*0.21);
+t=C.takeHome({gross:35000,region:'ruk',plan:'plan2'});ok('plan2',t.sl,(35000-29385)*0.09);
+let u=C.universalCredit({over25:true,earnings:0});ok('uc base',u.payment,424.90);
+u=C.universalCredit({over25:true,earnings:500});ok('uc taper no WA',u.payment,424.90-275);
+u=C.universalCredit({over25:true,earnings:1000,health:'low'});ok('uc WA',u.payment,424.90+217.26-(1000-710)*0.55);
+let s=C.ssp({awe:400,qdays:5,days:10});ok('ssp',s.total,123.25*2);
+s=C.ssp({awe:100,qdays:5,days:5});ok('ssp low',s.total,80);
+let d=C.sdlt(295000,'standard');ok('sdlt',d.tax,4750);d=C.sdlt(400000,'ftb');ok('ftb',d.tax,5000);d=C.sdlt(300000,'additional');ok('add',d.tax,5000+15000);
+let m=C.smp(500);ok('smp',m.total,450*6+194.32*33);
