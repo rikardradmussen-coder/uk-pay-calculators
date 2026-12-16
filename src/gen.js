@@ -203,6 +203,7 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + pages.map((p) => '<url><loc>' + U + '/' + p.file.replace(/index\.html$/, '') + '</loc><lastmod>' + CFG.lastmod + '</lastmod></url>').join('') + '</urlset>\n');
 if (CFG.adsenseClient) fs.writeFileSync(path.join(OUT, 'ads.txt'), 'google.com, ' + CFG.adsenseClient.replace('ca-', '') + ', DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+if (CFG.indexNowKey) fs.writeFileSync(path.join(OUT, CFG.indexNowKey + '.txt'), CFG.indexNowKey);
 if (CFG.customDomain) fs.writeFileSync(path.join(OUT, 'CNAME'), CFG.customDomain + '\n');
 fs.writeFileSync(path.join(OUT, '404.html'), layout({ file: '404.html', title: 'Page not found', h1: 'Page not found', desc: 'Page not found', body: '<p><a href="./">Go to the home page</a></p>' }));
 console.log('Built', pages.length, 'pages into', OUT);
