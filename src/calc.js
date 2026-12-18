@@ -1,4 +1,4 @@
-/* UK pay & benefits calculation library — 2026/27 tax year. Sources: gov.uk (checked 16 Dec 2026). */
+/* UK pay & benefits calculation library — 2026/27 tax year. Sources: gov.uk (checked 18 Dec 2026). */
 (function (root) {
   const R = {
     taxYear: "2026/27",
@@ -15,7 +15,8 @@
           capLower: 6000, capUpper: 16000, tariffPer250: 4.35 },
     sdlt: { standard: [[125000, 0], [250000, 0.02], [925000, 0.05], [1500000, 0.10], [Infinity, 0.12]],
             ftb: [[300000, 0], [500000, 0.05]], ftbMax: 500000, additional: 0.05, nonResident: 0.02 },
-    vat: 0.20
+    vat: 0.20,
+    redundancy: { weeklyCap: 751, maxYears: 20, minYears: 2, taxFreeLimit: 30000 }
   };
   const r2 = (x) => Math.round(x * 100) / 100;
   function bands(amount, table) {
@@ -115,6 +116,28 @@
     return { tax: tax + surcharge, base: tax, surcharge, parts: b.parts, note };
   }
   function vat(amount, mode) { amount = +amount || 0; if (mode === "remove") { const net = amount / (1 + R.vat); return { net, vat: amount - net, gross: amount }; } return { net: amount, vat: amount * R.vat, gross: amount * (1 + R.vat) }; }
-  const api = { R, r2, bands, personalAllowance, incomeTax, nationalInsurance, studentLoan, takeHome, universalCredit, ssp, smp, sdlt, vat };
+  function redundancy(o) {
+    const r = R.redundancy;
+    const age = Math.max(0, Math.floor(+o.age || 0));
+    const years = Math.max(0, Math.floor(+o.years || 0));
+    const grossWeekly = Math.max(0, +o.weeklyPay || 0);
+    const cappedWeekly = Math.min(grossWeekly, r.weeklyCap);
+    const capped = grossWeekly > r.weeklyCap;
+    if (years < r.minYears) {
+      return { eligible: false, reason: "You need at least 2 full years of continuous service to qualify for statutory redundancy pay.", age, years, countedYears: 0, under22: 0, mid: 0, over41: 0, weeks: 0, grossWeekly, cappedWeekly, capped, total: 0, taxFreeLimit: r.taxFreeLimit };
+    }
+    const countedYears = Math.min(r.maxYears, years);
+    let under22 = 0, mid = 0, over41 = 0;
+    for (let i = 1; i <= countedYears; i++) {
+      const yAge = age - i;
+      if (yAge >= 41) over41++;
+      else if (yAge >= 22) mid++;
+      else under22++;
+    }
+    const weeks = under22 * 0.5 + mid * 1 + over41 * 1.5;
+    const total = r2(weeks * cappedWeekly);
+    return { eligible: true, age, years, countedYears, under22, mid, over41, weeks, grossWeekly, cappedWeekly, capped, total, taxFreeLimit: r.taxFreeLimit };
+  }
+  const api = { R, r2, bands, personalAllowance, incomeTax, nationalInsurance, studentLoan, takeHome, universalCredit, ssp, smp, sdlt, vat, redundancy };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.UKCalc = api;
 })(typeof self !== "undefined" ? self : this);

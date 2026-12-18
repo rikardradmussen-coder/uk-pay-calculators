@@ -12,3 +12,13 @@ let s=C.ssp({awe:400,qdays:5,days:10});ok('ssp',s.total,123.25*2);
 s=C.ssp({awe:100,qdays:5,days:5});ok('ssp low',s.total,80);
 let d=C.sdlt(295000,'standard');ok('sdlt',d.tax,4750);d=C.sdlt(400000,'ftb');ok('ftb',d.tax,5000);d=C.sdlt(300000,'additional');ok('add',d.tax,5000+15000);
 let m=C.smp(500);ok('smp',m.total,450*6+194.32*33);
+// Statutory Redundancy Pay (2026/27 GB rates: £751/wk cap, £22,530 max)
+let rd=C.redundancy({age:30,years:1,weeklyPay:500});ok('red <2y eligible',rd.eligible?1:0,0);ok('red <2y total',rd.total,0);
+rd=C.redundancy({age:21,years:3,weeklyPay:400});ok('red u22 weeks',rd.weeks,1.5);ok('red u22 total',rd.total,600);
+rd=C.redundancy({age:35,years:10,weeklyPay:500});ok('red 22-40 weeks',rd.weeks,10);ok('red 22-40 total',rd.total,5000);
+rd=C.redundancy({age:55,years:10,weeklyPay:600});ok('red 41+ weeks',rd.weeks,15);ok('red 41+ total',rd.total,9000);
+rd=C.redundancy({age:24,years:5,weeklyPay:400});ok('red span 22 u22',rd.under22,3);ok('red span 22 mid',rd.mid,2);ok('red span 22 weeks',rd.weeks,3.5);ok('red span 22 total',rd.total,1400);
+rd=C.redundancy({age:45,years:10,weeklyPay:650});ok('red span 41 over41',rd.over41,4);ok('red span 41 mid',rd.mid,6);ok('red span 41 weeks',rd.weeks,12);ok('red span 41 total',rd.total,7800);
+rd=C.redundancy({age:60,years:25,weeklyPay:500});ok('red 60/25 counted',rd.countedYears,20);ok('red 60/25 over41',rd.over41,19);ok('red 60/25 mid',rd.mid,1);ok('red 60/25 weeks',rd.weeks,29.5);ok('red 60/25 total',rd.total,14750);
+rd=C.redundancy({age:45,years:10,weeklyPay:1200});ok('red capped flag',rd.capped?1:0,1);ok('red capped weekly',rd.cappedWeekly,751);ok('red capped total',rd.total,12*751);
+rd=C.redundancy({age:61,years:25,weeklyPay:1000});ok('red max weeks',rd.weeks,30);ok('red max total',rd.total,22530);
